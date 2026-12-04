@@ -86,6 +86,7 @@ try {
   const output = await build(
     { KITCHENWARE_APP_URL: destination },
     path.join(directory, "public"),
+    { preview: true },
   );
   server = await startServer({ directory: output });
   const env = {

@@ -1,0 +1,65 @@
+name: Kitchenware public page
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kitchenware-github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'luisbuitrago-hub/ADSO-3239137'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: 03-execute/NN-week/plan-mejoramiento/page
+    env:
+      KITCHENWARE_APP_URL: ${{ vars.KITCHENWARE_APP_URL }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Use Node.js 24 without dependency caches
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Check public source
+        run: node scripts/check.mjs
+      - name: Run lightweight tests
+        run: node --test --test-isolation=none tests/*.test.mjs
+      - name: Generate static site
+        run: node scripts/build.mjs
+      - name: Verify exact public artifact
+        run: node scripts/verify-artifact.mjs
+      - name: Upload Kitchenware only
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: 03-execute/NN-week/plan-mejoramiento/page/dist
+          retention-days: 1
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.repository == 'luisbuitrago-hub/ADSO-3239137'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure an already enabled Pages site
+        uses: actions/configure-pages@v5
+        with:
+          enablement: false
+      - name: Deploy verified artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

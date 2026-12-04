@@ -4,8 +4,9 @@ import { root, render, publicFiles } from "./content.mjs";
 export async function build(
   env = process.env,
   destination = path.join(root, "dist"),
+  { preview = false } = {},
 ) {
-  const html = await render(env);
+  const html = await render(env, { publicBuild: !preview });
   await mkdir(path.join(destination, "assets"), { recursive: true });
   await writeFile(path.join(destination, "index.html"), html);
   for (const file of publicFiles)

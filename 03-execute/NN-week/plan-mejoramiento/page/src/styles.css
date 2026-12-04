@@ -149,7 +149,7 @@ nav > a:not(.button):hover {
   border: 1px solid var(--green);
   min-height: 48px;
 }
-.button:hover {
+.button:not([aria-disabled="true"]):hover {
   background: var(--mid);
 }
 .button-small {
@@ -456,7 +456,7 @@ details p {
   color: var(--green);
   flex-shrink: 0;
 }
-.button-light:hover {
+.button-light:not([aria-disabled="true"]):hover {
   background: var(--green);
   color: white;
 }

@@ -37,7 +37,7 @@ test("build produce solo archivos públicos y codifica el destino configurado", 
     path.join(tmpdir(), "kitchenware-page-build-"),
   );
   await build(
-    { KITCHENWARE_APP_URL: "https://app.example.invalid/login" },
+    { KITCHENWARE_APP_URL: "https://app.example.com/login" },
     destination,
   );
   assert.deepEqual((await readdir(destination)).sort(), [
@@ -52,10 +52,10 @@ test("build produce solo archivos públicos y codifica el destino configurado", 
   ]);
   const html = await readFile(path.join(destination, "index.html"), "utf8");
   assert.equal(
-    (html.match(/href="https:\/\/app.example.invalid\/login"/g) || []).length,
+    (html.match(/href="https:\/\/app.example.com\/login"/g) || []).length,
     3,
   );
-  assert.doesNotMatch(html, /\{\{APP_URL\}\}/);
+  assert.doesNotMatch(html, /\{\{[A-Z_]+\}\}/);
 });
 test("el cliente no captura información ni consulta API o almacenamiento del navegador", async () => {
   const script = await readFile(

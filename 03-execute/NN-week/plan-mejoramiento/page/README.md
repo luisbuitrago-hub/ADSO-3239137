@@ -20,88 +20,143 @@ no mostrar información sobre la prueba técnica o el plan académico en la pág
 Se preserva la distinción de ../docs/architecture.md: page/ presenta; app/ gestiona.
 El diseño utiliza los verdes, crema y naranja de app/, con una ilustración SVG local.
 
-## Instalación y ejecución local
+## Ejecución local sin instalar dependencias
 
-Desde `03-execute/NN-week/plan-mejoramiento/page/`:
+Desde `03-execute/NN-week/plan-mejoramiento/page/`, con Node.js 24:
 
 ```sh
-npm ci
-npm run dev
+node scripts/serve.mjs
 ```
 
-Abrir `http://127.0.0.1:4174`. El servidor es para desarrollo y solo escucha en loopback.
-Sirve una lista explícita de archivos públicos; no expone README, pruebas, configuración
-ni archivos .env. Si el puerto está ocupado falla y no reemplaza otro proceso.
-Para cambiarlo: `PAGE_PORT=4175 npm run dev`. No requiere levantar API ni base de datos.
+Abrir `http://127.0.0.1:4174`. No requiere npm install/npm ci, Laravel ni PostgreSQL.
+El servidor solo escucha en loopback y publica el manifiesto de recursos conocido;
+no expone README, pruebas, configuración o archivos .env. Si el puerto está ocupado,
+falla sin reemplazar otro proceso. Para otro puerto: `PAGE_PORT=4175 node scripts/serve.mjs`.
 
-El servidor no incluye recarga automática: recargar el navegador después de editar.
-El HTML se prepara al iniciar; reiniciar el servidor tras cambiar HTML o configuración.
-CSS/JS/SVG se leen al solicitarlos y llevan Cache-Control no-store en la vista local.
+Sin URL administrativa configurada, los tres accesos muestran «Acceso administrativo
+no disponible» como elementos no interactivos. El aviso explica: «El acceso
+administrativo requiere un entorno habilitado.». No se inventa un destino local ni
+se deriva una dirección de Codespaces. El contenido funciona sin JavaScript.
 
 ## Acceso a la aplicación React
 
-Los tres enlaces de acceso usan el mismo destino, validado e insertado en HTML.
-No necesitan JavaScript ni abren ventanas nuevas. La ruta /login existe en app/src/App.tsx.
+KITCHENWARE_APP_URL es opcional. Si se proporciona, se valida e inserta en los tres
+accesos; no se captura mediante parámetros de URL ni del encabezado Host.
 
-| Variable pública                         | Comportamiento                                                                  |
-| ---------------------------------------- | ------------------------------------------------------------------------------- |
-| KITCHENWARE_APP_URL                      | Destino completo explícito; tiene prioridad                                     |
-| KITCHENWARE_APP_PORT                     | Puerto real de React; 5173 por defecto, según infra/compose.app.yaml            |
-| CODESPACE_NAME                           | Si existe, deriva el host reenviado al puerto de React                          |
-| GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN | Dominio de reenvío; coincide con app/vite.config.ts, por defecto app.github.dev |
-| PAGE_PORT                                | Puerto del servidor de presentación; 4174 por defecto                           |
+| Contexto     | Configuración                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------ |
+| Publicación  | URL HTTPS explícita de un entorno administrativo estable, o variable vacía para mostrar el aviso |
+| Vista local  | Permite una dirección HTTP/HTTPS explícita o ruta del mismo origen para QA                       |
+| Sin variable | Tres avisos sin enlaces administrativos                                                          |
 
-Sin Codespaces ni destino explícito se usa `http://127.0.0.1:5173/login`, que corresponde
-al puerto local documentado de React. Si React usa otro puerto:
+El build público rechaza destinos relativos, HTTP, direcciones IP, localhost,
+dominios locales/reservados y hosts temporales de Codespaces. También rechaza
+credenciales, espacios, query y fragmentos. La validación de formato no demuestra
+que el servicio externo esté disponible: el responsable debe comprobar su URL real.
+KITCHENWARE_APP_PORT y las variables CODESPACE_NAME/puerto reenviado ya no generan
+un destino automáticamente. No publicar una dirección temporal del Codespace.
 
-```sh
-KITCHENWARE_APP_PORT=6001 npm run dev
-```
-
-Para otro origen, establecer KITCHENWARE_APP_URL con la dirección real de React y su
-ruta de acceso. Solo admite HTTP/HTTPS sin credenciales, query ni fragmento, o una ruta
-absoluta del mismo origen. No se aceptan esquemas ejecutables ni URLs con tokens.
-Una ruta como /login solo corresponde si presentación y React comparten origen y el
-proxy envía esa ruta a la aplicación; en servidores separados usar el origen completo.
-No se deduce el destino de parámetros de URL ni del encabezado Host del visitante.
-
-En Codespaces abrir el puerto privado 4174 de la presentación y el puerto real de
-React. El origen se deriva de las variables del entorno, como en la configuración
-existente de Vite; KITCHENWARE_APP_URL permite reemplazarlo. La derivación está probada
-con valores de prueba. El acceso remoto privado con sesión GitHub requiere revisión
-manual; no se declara comprobado. No hay una URL pública de despliegue versionada.
-
-## Compilación estática
+Para consultar React localmente durante desarrollo, puede usarse explícitamente:
 
 ```sh
-npm run check
-npm run build
+KITCHENWARE_APP_URL=http://127.0.0.1:15173/login node scripts/serve.mjs
 ```
 
-El build no transpila ni requiere bibliotecas: prepara el destino de acceso y copia
-únicamente index.html, styles.css, site.js y los dos SVG en dist/. Esa carpeta se
-puede servir con cualquier alojamiento estático. Publicar únicamente dist/, nunca
-la raíz de page/ ni el repositorio. No incluye Node, pruebas ni secretos.
-No abrir src/index.html como producto final: contiene el marcador de configuración;
-utilizar la vista local o el archivo generado dist/index.html.
+Ese ejemplo solo corresponde al entorno local previamente documentado. No es una
+URL de publicación. El comando de build público lo rechaza. El verificador opcional
+scripts/verify-app.mjs usa explícitamente `{ preview: true }` para su copia temporal
+de QA; esa opción no está habilitada en el CLI de build ni en GitHub Actions.
+No se modifica la aplicación React, su API, JWT ni sus permisos.
 
-Antes de publicar, definir KITCHENWARE_APP_URL con el destino real de la aplicación y
-volver a ejecutar el build. El destino queda incluido en el HTML generado; no cambia
-por modificar variables del alojamiento después de compilar. El build predeterminado
-es para vista local/Codespaces, no una dirección de producción supuesta.
-Los cinco recursos publicados ocupan aproximadamente 30 KB sin comprimir; este dato
-mide archivos, no tiempos de carga ni uso comunitario.
+## Generación estática y validación del artefacto
+
+```sh
+node scripts/check.mjs
+node scripts/build.mjs
+node scripts/verify-artifact.mjs
+```
+
+Estas operaciones usan únicamente Node estándar. La generación prepara el HTML y
+copia cinco archivos públicos a dist/: index.html, styles.css, site.js,
+assets/mark.svg y assets/kitchen.svg. La salida ocupa aproximadamente 30 KB y está
+ignorada por Git. No se copian fuentes de Laravel, React, pruebas, .env ni datos.
+No abrir src/index.html como producto final: contiene marcadores de renderizado.
+
+Para publicar sin aplicación administrativa, dejar KITCHENWARE_APP_URL vacía o
+sin definir. Para configurar un destino real, establecerla desde el entorno antes
+de ejecutar tanto el build como verify-artifact. Su valor quedará visible en HTML;
+no debe contener información privada. Cambiar la variable después exige un nuevo build.
+
+El verificador exige exactamente esos cinco archivos, rechaza archivos/directorios
+adicionales y enlaces simbólicos/duros, coteja los recursos con sus fuentes y exige
+que el HTML corresponda a la configuración pública actual. Comprueba enlaces y
+fragmentos, los tres accesos y la ausencia de marcadores pendientes. Un dist/ antiguo
+con otra URL o archivos adicionales falla; no se limpia ni publica automáticamente.
+El workflow usa un checkout nuevo, donde dist/ todavía no existe.
+
+## Publicación manual con GitHub Actions y GitHub Pages
+
+El workflow está en `.github/workflows/kitchenware-page.yml` de la **raíz del
+repositorio**, no dentro de Kitchenware: GitHub busca allí los workflows. Es el
+único archivo de esta preparación situado fuera de page/.
+
+Características:
+
+- Solo workflow_dispatch: no publica por push, pull request ni cron.
+- Los jobs solo se ejecutan para main en luisbuitrago-hub/ADSO-3239137.
+- Node.js 24, sin instalar dependencias ni crear cachés de paquetes.
+- Comprobaciones y build con working-directory de page/; la acción de subida usa
+  la ruta completa desde la raíz del repositorio.
+- Solo se sube `03-execute/NN-week/plan-mejoramiento/page/dist` como artefacto.
+- Build con contents: read; despliegue con pages: write e id-token: write mediante
+  las acciones oficiales. No necesita un PAT ni secretos de la aplicación.
+- Entorno github-pages y concurrencia para evitar despliegues simultáneos.
+- configure-pages lleva enablement: false: no crea ni habilita Pages automáticamente.
+
+Pasos que realiza personalmente el responsable tras revisar los archivos:
+
+1. Revisar y publicar manualmente los cambios en main. Esta preparación no hace commits ni push.
+2. Como el repositorio es un fork, comprobar que GitHub Actions esté habilitado y
+   que las acciones oficiales utilizadas estén permitidas.
+3. En Settings → Pages → Build and deployment, elegir GitHub Actions. Se requiere
+   permiso de administración/mantenimiento. No se ha realizado esta operación.
+4. En Settings → Secrets and variables → Actions → Variables, añadir opcionalmente
+   KITCHENWARE_APP_URL con la URL HTTPS real de React. Es una variable pública,
+   no una contraseña. Omitirla o dejarla vacía para publicar los avisos sin enlaces.
+5. Revisar/proteger el entorno github-pages para permitir únicamente main.
+6. En Actions → Kitchenware public page → Run workflow, seleccionar main.
+7. Comprobar los jobs build y deploy y utilizar la URL que devuelve el despliegue.
+
+Sin dominio personalizado, la URL esperada es:
+
+`https://luisbuitrago-hub.github.io/ADSO-3239137/`
+
+Es una URL prevista, **no un sitio ya publicado por esta tarea**. El HTML y los
+recursos relativos se prueban bajo /ADSO-3239137/ y /ADSO-3239137/kitchenware/,
+incluyendo index.html. En el alojamiento real comprobar también la barra final,
+HTTP 200, CSS/JS/SVG, navegación móvil, teclado y los tres accesos.
+
+GitHub Pages admite un sitio por repositorio. El artefacto de este workflow contiene
+solo Kitchenware; no publica /docs ni otras actividades académicas. Un despliegue
+posterior de otro workflow reemplazaría el sitio: para incorporar otras secciones
+se necesita un artefacto conjunto deliberado. Pages no ejecuta Laravel/PostgreSQL
+ni sirve la aplicación React administrativa; esta mantiene su alojamiento separado.
+
+Referencias: [workflows de Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+y [origen de publicación](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
 ## Pruebas
 
 ```sh
-npm test
-npm run check
-npm run format:check
-npm run build
+node --test --test-isolation=none tests/*.test.mjs
+node scripts/check.mjs
+node scripts/build.mjs
+node scripts/verify-artifact.mjs
 ```
 
-Para navegador, preparar Chromium y sus bibliotecas en el entorno de pruebas:
+Las pruebas nativas no requieren dependencias. Para las suites opcionales de navegador
+se necesitan las dependencias de desarrollo ya declaradas, Chromium y sus bibliotecas.
+No se instalan ni se ejecutan esas suites en el workflow de publicación:
 
 ```sh
 npx playwright install chromium
@@ -110,8 +165,9 @@ npm run test:e2e
 
 Las herramientas pueden necesitar autorización de red/ejecución para descargar
 Chromium, abrir puertos locales y lanzar el navegador. No instalar paquetes globales
-si el entorno no lo permite. En esta ejecución se reutilizaron Chromium y bibliotecas
-de /tmp, sin instalar paquetes del sistema.
+si el entorno no lo permite. Las evidencias históricas reutilizaron Chromium y
+bibliotecas de /tmp. En la preparación de Pages solo se ejecutan las pruebas nativas;
+no se descargan ni lanzan navegadores.
 
 Pruebas nativas Node (sin dependencias): contenido público, configuración de destinos,
 escape HTML, build, recursos, HTTP, encabezados y rechazo de rutas privadas. Se usa
@@ -139,6 +195,11 @@ prueba verifica la aplicación y el enlace, no el despliegue Docker de React.
 Al terminar cierra únicamente sus servidores. No reutiliza procesos de desarrollo.
 
 Resultados detallados, incidencias y límites: [VERIFICATION.md](VERIFICATION.md).
+Ese informe conserva las evidencias históricas. La preparación de Pages se comprobó
+localmente con 23 pruebas nativas aprobadas, cero fallidas, generación pública y
+verificación del artefacto de cinco archivos. El workflow se revisó y validó
+localmente; no se ejecutó en GitHub ni se habilitó/publicó Pages. Las suites de
+navegador no se repitieron en esta preparación.
 Capturas ignoradas: test-results/browser/**/presentation.png. dist/, node_modules/ y
 artefactos de pruebas están ignorados. La excepción local de .gitignore conserva el
 lockfile sin modificar las reglas del repositorio.
@@ -173,7 +234,8 @@ público de vecinos. La página permanece utilizable sin backend y sin JavaScrip
 JavaScript solo mejora menú y foco. Las animaciones CSS respetan prefers-reduced-motion.
 No hay seguimiento, cookies ni almacenamiento del navegador.
 
-Quedan publicación, integración Docker de page/, prueba del origen remoto privado
+La publicación está preparada pero pendiente de habilitación y ejecución manual.
+Quedan integración Docker de page/, prueba del origen remoto privado
 con sesión GitHub y accesibilidad manual con lectores de pantalla. Axe y las pruebas
 no constituyen una certificación de accesibilidad ni una auditoría universal de
 secretos; la revisión se acota al contenido, recursos publicados y comportamiento

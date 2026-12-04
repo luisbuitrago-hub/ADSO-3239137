@@ -1,19 +1,39 @@
-export function applicationUrl(env = process.env) {
+import { isIP } from "node:net";
+
+export function applicationUrl(
+  env = process.env,
+  { publicBuild = false } = {},
+) {
   const configured = env.KITCHENWARE_APP_URL;
-  if (configured) return validateApplicationUrl(configured);
-  const port = env.KITCHENWARE_APP_PORT || "5173";
-  if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535)
-    throw new Error("KITCHENWARE_APP_PORT debe ser un puerto válido.");
-  // The domain pattern matches app/vite.config.ts. It is not a fixed deployment URL.
-  if (env.CODESPACE_NAME) {
-    const name = env.CODESPACE_NAME;
-    const domain =
-      env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN || "app.github.dev";
-    if (!/^[a-z0-9-]+$/i.test(name) || !/^[a-z0-9.-]+$/i.test(domain))
-      throw new Error("La configuración del origen Codespaces no es válida.");
-    return validateApplicationUrl(`https://${name}-${port}.${domain}/login`);
+  if (!configured) return null;
+  const result = validateApplicationUrl(configured);
+  if (publicBuild) {
+    let url;
+    try {
+      url = new URL(result);
+    } catch {
+      throw new Error(
+        "La publicación requiere una URL HTTPS administrativa estable.",
+      );
+    }
+    const host = url.hostname.replace(/^\[|\]$/g, "").replace(/\.$/, "");
+    if (
+      url.protocol !== "https:" ||
+      !host.includes(".") ||
+      isIP(host) ||
+      ["localhost", "local", "internal", "test", "invalid"].some(
+        (suffix) => host === suffix || host.endsWith("." + suffix),
+      ) ||
+      host === "app.github.dev" ||
+      host.endsWith(".app.github.dev") ||
+      host === "githubpreview.dev" ||
+      host.endsWith(".githubpreview.dev")
+    )
+      throw new Error(
+        "La publicación requiere una URL HTTPS administrativa estable.",
+      );
   }
-  return `http://127.0.0.1:${port}/login`;
+  return result;
 }
 export function validateApplicationUrl(value) {
   if (
