@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use PHPOpenSourceSaver\JWTAuth\JWT;
 use Tests\Support\MutableClock;
 
-// Entrada exclusiva de pruebas: no es una ruta HTTP ni un comando de producción.
+// Test-only entry point: neither an HTTP route nor a production command.
 foreach (['APP_ENV' => 'testing', 'DB_CONNECTION' => 'pgsql_testing', 'DB_URL' => '', 'CACHE_STORE' => 'array',
     'SESSION_DRIVER' => 'array', 'QUEUE_CONNECTION' => 'sync', 'LOG_CHANNEL' => 'stderr'] as $key => $value) {
     putenv($key.'='.$value);
@@ -50,7 +50,7 @@ try {
     $kernel->terminate($request, $response);
     $connection->disconnect();
 } catch (Throwable $exception) {
-    // No imprimir entradas, credenciales ni trazas de los procesos de pruebas.
+    // Do not print input, credentials, or traces from the test processes.
     echo json_encode(['error' => $exception::class])."\n";
     exit(1);
 }

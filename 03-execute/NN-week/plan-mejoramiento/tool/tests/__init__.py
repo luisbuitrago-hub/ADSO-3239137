@@ -1,1 +1,1 @@
-"""Pruebas de herramientas. Los dobles no acreditan ejecución real de Laravel."""
+"""Tool tests. Test doubles do not prove execution against real Laravel."""

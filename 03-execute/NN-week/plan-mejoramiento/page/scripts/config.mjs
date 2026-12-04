@@ -4,7 +4,7 @@ export function applicationUrl(env = process.env) {
   const port = env.KITCHENWARE_APP_PORT || "5173";
   if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535)
     throw new Error("KITCHENWARE_APP_PORT debe ser un puerto válido.");
-  // La forma del dominio coincide con app/vite.config.ts. No es una URL de despliegue fija.
+  // The domain pattern matches app/vite.config.ts. It is not a fixed deployment URL.
   if (env.CODESPACE_NAME) {
     const name = env.CODESPACE_NAME;
     const domain =

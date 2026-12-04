@@ -4,7 +4,7 @@
 !infra/
 !infra/docker/
 !infra/docker/**
-# Nunca enviar secretos ni artefactos del equipo al daemon/build cache.
+# Never send secrets or local artifacts to the daemon/build cache.
 api/.env
 api/.env.*
 api/auth.json

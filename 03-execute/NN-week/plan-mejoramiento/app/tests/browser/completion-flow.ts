@@ -28,7 +28,7 @@ export async function completionFlow(page: Page, request: APIRequestContext) {
   })
   expect(articleResponse.status()).toBe(201)
   const article = (await articleResponse.json()) as { id: string }
-  // Fixture histórica construida solamente por API HTTP dentro del proyecto aislado.
+  // Historical fixture created exclusively through the HTTP API in the isolated project.
   const historicalResponse = await request.post('/api/v1/articles', {
     headers,
     data: {
@@ -121,7 +121,7 @@ export async function completionFlow(page: Page, request: APIRequestContext) {
   expect((await request.get(`/api/v1/articles/${article.id}/cover`, { headers })).status()).toBe(
     404,
   )
-  // Conservar una imagen para comprobar lectura de operador después del cambio de sesión.
+  // Keep an image to verify operator read access after switching sessions.
   await page
     .getByLabel('Seleccionar imagen JPG o PNG')
     .setInputFiles({ name: 'operator.png', mimeType: 'image/png', buffer: pngFixture(60) })
@@ -167,7 +167,7 @@ export async function completionFlow(page: Page, request: APIRequestContext) {
   const opHeaders = {
     Authorization: `Bearer ${((await (await authentication).json()) as { access_token: string }).access_token}`,
   }
-  // Navegación SPA, conservando el JWT solo en memoria.
+  // SPA navigation, keeping the JWT only in memory.
   await page
     .getByRole('navigation', { name: 'Navegación principal' })
     .getByRole('link', { name: 'Artículos', exact: true })

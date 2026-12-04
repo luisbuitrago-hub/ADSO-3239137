@@ -48,7 +48,7 @@ class ArchitectureTest extends TestCase
 
     public function test_all_application_ports_are_bound_to_infrastructure_implementations(): void
     {
-        // Resolver adaptadores no debe acceder a almacenamiento real del entorno.
+        // Resolving adapters must not access real storage from the environment.
         Storage::fake('covers');
         foreach ($this->files(app_path('Application/Ports')) as $path) {
             $interface = 'App\\Application\\Ports\\'.pathinfo($path, PATHINFO_FILENAME);

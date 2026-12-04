@@ -26,7 +26,7 @@ try {
 const directory = await mkdtemp(path.join(tmpdir(), "kitchenware-page-app-"));
 const snapshot = path.join(directory, "app");
 await mkdir(snapshot);
-// Solo fuentes públicas: nunca se copian .env ni datos de ejecución.
+// Public source files only: never copy .env files or runtime data.
 for (const file of ["src", "index.html", "package.json"])
   await cp(path.join(app, file), path.join(snapshot, file), {
     recursive: true,

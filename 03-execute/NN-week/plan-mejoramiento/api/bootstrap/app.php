@@ -32,7 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(fn (Throwable $exception, Request $request) => app(ApiExceptionRenderer::class)->render($exception, $request));
         $exceptions->report(function (Throwable $exception) {
             if (request()->is('api/*')) {
-                // No registrar SQL, bindings, tokens ni trazas con argumentos sensibles.
+                // Do not log SQL, bindings, tokens, or traces containing sensitive arguments.
                 Log::error('Error interno de la API.', ['exception' => $exception::class]);
 
                 return false;

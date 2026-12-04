@@ -39,7 +39,7 @@ final readonly class LendArticlesService
                 $locked[$id] = $this->articles->findActive($id, forUpdate: true)
                     ?? throw new LoanViolation('NOT_FOUND', 'El artículo solicitado no existe o está desactivado.');
             }
-            // El instante de registro se toma después de adquirir todos los bloqueos.
+            // The creation timestamp is taken after all locks have been acquired.
             $now = $this->clock->now();
             $state = $this->loans->pendingState($neighborId, $now);
             $neighbor->assertCanBorrow($state['count'], $state['overdue'], count($articleIds));

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""API/PostgreSQL propios; credenciales solo en memoria, sin SQL ni Docker down/rm/prune."""
+"""Dedicated API/PostgreSQL; credentials only in memory, without SQL or Docker down/rm/prune."""
 
 import argparse
 import base64
@@ -80,7 +80,7 @@ class IsolatedStack:
             timeout=timeout,
         )
         if result.returncode:
-            # No imprimir entornos, logs de servidor, argumentos sensibles ni respuestas.
+            # Do not print environments, server logs, sensitive arguments, or responses.
             raise IntegrationError(
                 "Falló una operación del entorno Docker aislado; no se publican diagnósticos con posibles credenciales."
             )
@@ -114,8 +114,8 @@ class IsolatedStack:
         return containers, volumes, files
 
     def start(self):
-        # El constructor elegido es una preparación explícita; arrancarlo antes de
-        # capturar servicios/datos previos permite reutilizar su caché detenida.
+        # Prepare the selected builder explicitly; start it before
+        # capturing previous services/data to allow reuse of its stopped cache.
         builder = self.env.get("BUILDX_BUILDER")
         if builder:
             self.run(["docker", "buildx", "inspect", "--bootstrap", builder], compose=False)
@@ -178,7 +178,7 @@ class IsolatedStack:
         result = subprocess.run(args, env=env, capture_output=True, text=True, timeout=900)
         allowed = (expected,) if isinstance(expected, int) else expected
         if result.returncode not in allowed:
-            # Los mensajes del CLI son deliberadamente sanitizados; volver a filtrarlos.
+            # CLI messages are deliberately sanitized; filter them again.
             message = result.stderr
             for secret in self.credentials + [self.env["APP_KEY"]]:
                 message = message.replace(secret, "[REDACTED]")
@@ -194,7 +194,7 @@ class IsolatedStack:
 
     def stop_and_preserve(self):
         if self.started:
-            # Solo stop: se conservan contenedores, redes, imágenes, datos y volúmenes.
+            # Only stop: preserve containers, networks, images, data, and volumes.
             self.run(["stop"])
             print(
                 "Servicios propios detenidos; contenedores, redes y volúmenes conservados: "
@@ -244,7 +244,7 @@ def main():
             demo["pending_lines"] == 3 and demo["report_lines"] == 16,
             "tres líneas pendientes y reporte histórico con resultados",
         )
-        # No reusar el recibo ni duplicar un seed completado.
+        # Do not reuse the receipt or duplicate a completed seed.
         repeat = subprocess.run(
             [sys.executable, str(TOOL / "kitchenware.py"), "seed"],
             env={
@@ -302,7 +302,7 @@ def main():
                 "Medición HTTP (sin credenciales): " + json.dumps(measured, sort_keys=True),
                 flush=True,
             )
-        # Evidencia limitada a conteos/fechas/métricas, sin entornos o respuestas de login.
+        # Evidence limited to counts/dates/metrics, without environments or login responses.
         path = stack.output / "results.json"
         with open(
             path, "x", encoding="utf-8", opener=lambda name, flags: os.open(name, flags, 0o600)

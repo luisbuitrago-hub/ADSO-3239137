@@ -10,7 +10,7 @@ from .workflow import Workflow
 
 class SafeParser(argparse.ArgumentParser):
     def error(self, message):
-        # No repetir argumentos: podrían contener un secreto pegado por accidente.
+        # Do not echo arguments: they may contain a secret pasted by accident.
         raise ToolError("Argumentos inválidos. Consultar --help; credenciales solo por entorno.")
 
 

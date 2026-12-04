@@ -13,7 +13,7 @@ class DatabaseConstraintsTest extends PostgresTestCase
     {
         return [
             'zero total' => [['total_units' => 0, 'available_units' => 0], 'ck_article_total_positive'],
-            // Ambas restricciones rechazan este caso; no dependemos de su orden.
+            // Both constraints reject this case; their order is irrelevant.
             'negative total' => [['total_units' => -1, 'available_units' => 0], ['ck_article_total_positive', 'ck_article_available_range']],
             'negative available' => [['available_units' => -1], 'ck_article_available_range'],
             'available above total' => [['available_units' => 3], 'ck_article_available_range'],

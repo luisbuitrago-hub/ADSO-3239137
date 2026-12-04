@@ -6,7 +6,7 @@ test_project="kitchenware-tests-$$-${RANDOM}"
 compose=(docker compose --project-name "$test_project" --file "$infra_dir/compose.test.yaml")
 
 cleanup() {
-    # Solo elimina el contenedor efímero de este proyecto único de pruebas.
+    # Only remove the temporary container belonging to this unique test project.
     "${compose[@]}" down
 }
 trap cleanup EXIT

@@ -55,7 +55,7 @@ abstract class ConcurrentPostgresTestCase extends TestCase
             DB::purge('concurrent');
             config(['database.default' => 'pgsql_testing']);
             if ($this->isolatedDatabase !== null && preg_match('/^kitchenware_concurrency_[a-f0-9]{32}$/D', $this->isolatedDatabase)) {
-                // Solo esta base recién creada, dentro del contenedor de pruebas.
+                // Only this newly created database inside the test container.
                 DB::connection('pgsql_testing')->statement('DROP DATABASE "'.$this->isolatedDatabase.'"');
             }
         } finally {
@@ -63,7 +63,7 @@ abstract class ConcurrentPostgresTestCase extends TestCase
         }
     }
 
-    /** Lanza dos peticiones en procesos distintos y exige observar ambos bloqueados antes de liberar la compuerta. */
+    /** Launch two requests in separate processes and require both to be observed waiting on locks before releasing the gate. */
     protected function race(array $requests, string $table, string $id): array
     {
         if (! in_array($table, ['article', 'neighbor'], true)) {

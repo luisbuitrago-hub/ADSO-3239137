@@ -37,7 +37,7 @@ class InitializeAdministrator extends Command
         try {
             $service->initialize($username, $password);
         } catch (\Throwable) {
-            // No imprimir excepciones SQL ni credenciales desde el entorno.
+            // Do not print SQL exceptions or credentials from the environment.
             $this->error('No fue posible inicializar el administrador. Revisa la configuración y los usuarios existentes.');
 
             return self::FAILURE;

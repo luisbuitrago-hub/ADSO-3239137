@@ -59,7 +59,7 @@ class CatalogPersistenceTest extends PostgresTestCase
         $article = new Article((string) Str::uuid(), 'Otra olla', 'Descripción', new ArticleReference('OLL-001'),
             new Category(self::POTS, 'ollas'), new Quantity(1), new Quantity(1));
         try {
-            // La restricción protege también la carrera posterior a la consulta previa.
+            // The constraint also protects against a race after the preliminary query.
             app(ArticleRepository::class)->create($article);
             $this->fail('La referencia activa duplicada debe rechazarse.');
         } catch (CatalogFailure $exception) {
@@ -72,7 +72,7 @@ class CatalogPersistenceTest extends PostgresTestCase
 
     public function test_inventory_update_and_soft_deletion_preserve_historical_lines(): void
     {
-        // Fixtures directas solo en la base temporal; no se implementan préstamos ni devoluciones.
+        // Direct fixtures are limited to the temporary database; no loans or returns are implemented here.
         $item = $this->loanItem();
         DB::table('loan_item')->insert($item);
         DB::table('article')->where('id', $item['article_id'])->update(['available_units' => 1]);

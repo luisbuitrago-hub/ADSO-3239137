@@ -1,4 +1,4 @@
-# Complemento opcional: conserva compose.yaml y sus volúmenes existentes.
+# Optional extension: preserve compose.yaml and its existing volumes.
 services:
   app:
     build:

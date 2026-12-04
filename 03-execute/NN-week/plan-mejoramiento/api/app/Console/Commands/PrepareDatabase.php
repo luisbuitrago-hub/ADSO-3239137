@@ -23,14 +23,14 @@ class PrepareDatabase extends Command
             return self::FAILURE;
         }
 
-        // Confirmar antes de crear el esquema, no solo antes de migrar.
+        // Request confirmation before creating the schema, not only before migrating.
         if (app()->isProduction() && ! $this->option('force')) {
             $this->error('En producción debes indicar --force para preparar la base de datos.');
 
             return self::FAILURE;
         }
 
-        // Debe existir antes de que migrate cree su propia tabla migrations.
+        // It must exist before migrate creates its own migrations table.
         $connection->statement('CREATE SCHEMA IF NOT EXISTS "kitchenware"');
 
         return $this->call('migrate', [

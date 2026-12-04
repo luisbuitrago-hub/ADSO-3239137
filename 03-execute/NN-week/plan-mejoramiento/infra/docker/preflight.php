@@ -1,6 +1,6 @@
 <?php
 
-// No cargar .env locales ni imprimir valores sensibles en errores de arranque.
+// Do not load local .env files or print sensitive values in startup errors.
 $fail = static function (string $message): never {
     fwrite(STDERR, $message.PHP_EOL);
     exit(1);

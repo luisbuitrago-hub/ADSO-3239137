@@ -2,7 +2,7 @@
 
 require __DIR__.'/../vendor/autoload.php';
 
-// Comprobar antes de arrancar Laravel; no borrar ni reemplazar cachés existentes.
+// Check before bootstrapping Laravel; do not delete or replace existing caches.
 $application = require __DIR__.'/../bootstrap/app.php';
 
 if ($application->configurationIsCached()) {

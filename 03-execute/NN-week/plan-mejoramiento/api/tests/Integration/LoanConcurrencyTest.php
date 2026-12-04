@@ -9,7 +9,7 @@ use Tests\Support\LoanFixtures;
 
 class LoanConcurrencyTest extends ConcurrentPostgresTestCase
 {
-    // Solo se reutilizan fixtures; las pruebas HTTP comunes se ejecutan en LoanPersistenceTest.
+    // Only fixtures are reused; shared HTTP tests run in LoanPersistenceTest.
     use LoanFixtures;
 
     protected function setUp(): void

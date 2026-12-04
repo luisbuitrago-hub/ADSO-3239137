@@ -1,4 +1,4 @@
-// Mejora progresiva: el contenido y los enlaces funcionan sin JavaScript.
+// Progressive enhancement: content and links work without JavaScript.
 const toggle = document.querySelector(".menu-toggle");
 const navigation = document.getElementById("navigation");
 if (toggle && navigation) {
@@ -34,7 +34,7 @@ if (toggle && navigation) {
     const focusedInside = navigation.contains(document.activeElement);
     closeMenu(narrow.matches && focusedInside);
   });
-  // Tab fuera del menú lo cierra sin dejar enlaces invisibles en el orden de foco.
+  // Tabbing out closes the menu without leaving invisible links in the focus order.
   document.addEventListener("focusin", (event) => {
     if (
       event.target instanceof Node &&
@@ -55,7 +55,7 @@ for (const anchor of document.querySelectorAll('a[href^="#"]')) {
       toggle.setAttribute("aria-expanded", "false");
       navigation?.classList.remove("is-open");
     }
-    // El destino recibe foco después de la navegación nativa por fragmento.
+    // Move focus to the destination after native fragment navigation.
     requestAnimationFrame(() => {
       if (!target.hasAttribute("tabindex"))
         target.setAttribute("tabindex", "-1");

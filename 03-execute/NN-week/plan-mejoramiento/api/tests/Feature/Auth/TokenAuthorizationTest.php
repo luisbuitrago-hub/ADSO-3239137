@@ -52,7 +52,7 @@ class TokenAuthorizationTest extends SecurityTestCase
 
     public function test_role_middleware_accepts_both_documented_roles(): void
     {
-        // Ruta exclusiva del proceso de pruebas; no se publica ningún endpoint nuevo.
+        // Route exclusive to the test process; no new endpoint is published.
         Route::get('/api/v1/testing-role', fn () => response()->json(['ok' => true]))->middleware(['bearer', 'role:admin,operator']);
         foreach (['admin', 'operator'] as $role) {
             $token = $this->tokenFor($this->user($role, $role));

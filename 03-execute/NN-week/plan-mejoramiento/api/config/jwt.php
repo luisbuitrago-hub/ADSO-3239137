@@ -81,12 +81,12 @@ return [
     | JWT time to live
     |--------------------------------------------------------------------------
     |
-    | El contrato de Kitchenware fija la vigencia en ocho horas (480 minutos).
-    | No se permiten tokens sin expiración ni sobrescritura mediante JWT_TTL.
+    | The Kitchenware contract fixes the lifetime at eight hours (480 minutes).
+    | Tokens without expiration and overrides through JWT_TTL are not allowed.
     |
     */
 
-    // Ocho horas fijas según api-contract.md; no depende del entorno.
+    // Eight hours fixed by api-contract.md; independent of the environment.
     'ttl' => 480,
 
     /*

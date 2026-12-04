@@ -24,7 +24,7 @@ final readonly class ArticleCoverService
         $image = $this->inspector->inspect($contents);
         $key = $this->storage->put($image);
         $committed = false;
-        // En una transacción exterior, compensar también su eventual rollback.
+        // Also compensate for a possible rollback of an outer transaction.
         $this->transactions->afterRollback(fn () => $this->storage->delete($key));
         try {
             return $this->transactions->run(function () use ($id, $key, &$committed): array {
@@ -42,7 +42,7 @@ final readonly class ArticleCoverService
                 return $article->publicData();
             });
         } catch (Throwable $exception) {
-            // Un fallo al retirar el archivo viejo después del commit no invalida el nuevo.
+            // Failure to remove the old file after commit does not invalidate the new file.
             if (! $committed) {
                 $this->storage->delete($key);
             }

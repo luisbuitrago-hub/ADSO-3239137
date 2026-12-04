@@ -2,7 +2,7 @@
 set -eu
 umask 077
 
-# No ejecutar comandos administrativos del operador como parte del arranque web.
+# Do not run operator administrative commands as part of web startup.
 if [ "${1:-}" != apache2-foreground ]; then
     exec "$@"
 fi
@@ -12,8 +12,8 @@ mkdir -p /var/lib/kitchenware/covers \
 chmod 700 /var/lib/kitchenware/covers
 php /usr/local/lib/kitchenware/preflight.php
 
-# Los comandos de Laravel son la única autoridad del esquema y administrador.
-# No volcar excepciones SQL/entorno al log del contenedor si falla el arranque.
+# Laravel commands are the sole authority for schema and administrator initialization.
+# Do not dump SQL/environment exceptions to container logs when startup fails.
 if ! php artisan kitchenware:prepare-database --force --no-interaction >/dev/null 2>&1; then
     echo 'No fue posible preparar la base; revisar conexión y estado de migraciones.' >&2
     exit 1

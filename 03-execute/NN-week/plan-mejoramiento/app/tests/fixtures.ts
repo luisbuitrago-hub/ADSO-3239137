@@ -1,6 +1,6 @@
 import type { Role } from '../src/types/api'
 
-// JWT sintéticos por ejecución: no son secretos ni firmas válidas para Laravel.
+// Synthetic JWTs generated per run: neither secrets nor valid Laravel signatures.
 export function loginPayload(role: Role = 'admin', exp = Math.floor(Date.now() / 1000) + 28800) {
   const encode = (value: unknown) =>
     btoa(JSON.stringify(value)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')

@@ -1,4 +1,4 @@
-# Contexto permitido: únicamente fuentes y configuración pública de compilación.
+# Allowed context: source files and public build configuration only.
 **
 !package.json
 !package-lock.json

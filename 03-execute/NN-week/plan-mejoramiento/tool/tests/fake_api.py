@@ -1,4 +1,4 @@
-"""Doble en memoria del contrato HTTP; no es evidencia PostgreSQL ni cambia el reloj."""
+"""In-memory HTTP contract double; neither PostgreSQL evidence nor a system clock change."""
 
 from collections import Counter
 from datetime import datetime, timedelta, timezone

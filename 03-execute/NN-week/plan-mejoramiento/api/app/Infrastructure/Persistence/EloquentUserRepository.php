@@ -25,7 +25,7 @@ final class EloquentUserRepository implements UserRepository
     public function create(User $user): void
     {
         try {
-            // El savepoint permite traducir duplicados sin abortar una transacción exterior.
+            // The savepoint allows duplicate errors to be translated without aborting an outer transaction.
             DB::transaction(function () use ($user): void {
                 $model = new UserModel;
                 $model->id = $user->id;

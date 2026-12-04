@@ -43,7 +43,7 @@ class LoginTest extends SecurityTestCase
     public function test_login_returns_the_exact_contract_and_signed_eight_hour_token(string $role): void
     {
         $user = $this->user($role);
-        // Ni una configuración local antigua debe reducir la duración del contrato.
+        // Even an old local configuration must not shorten the lifetime defined by the contract.
         config(['jwt.ttl' => 60]);
         $response = $this->postJson('/api/v1/auth/login', ['username' => ' ADMIN ', 'password' => $this->testPassword])
             ->assertOk()->assertJsonPath('token_type', 'Bearer')->assertJsonPath('expires_in', 28800)->assertJsonPath('role', $role);

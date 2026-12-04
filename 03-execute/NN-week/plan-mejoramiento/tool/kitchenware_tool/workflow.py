@@ -251,7 +251,7 @@ class Workflow:
             self.get("/articles/" + a(3))["available_units"] == before + 1,
             "devolución no duplica inventario",
         )
-        # Dejar exactamente tres líneas pendientes: las dos de loan:0 y la de loan:1.
+        # Leave exactly three outstanding lines: the two in loan:0 and the one in loan:1.
         for index in range(2, 15):
             if index == 3:
                 continue
@@ -378,7 +378,7 @@ class Workflow:
             item["id"] for loan in loans for item in loan["items"] if item["returned_at"] is None
         }
         expired = [row for row in response.body["items"] if row["item_id"] in own_ids]
-        # Date tiene precisión de segundos; el endpoint decide el vencimiento estricto.
+        # Date has second precision; the endpoint determines strict expiration.
         self.require(
             all(utc(row["due_at"]) <= now for row in expired),
             "vencimientos coherentes con fecha del servidor",
@@ -416,7 +416,7 @@ class Workflow:
         self.require(not self.journal.pending, "sin escrituras inciertas antes de limpiar")
         _, _, active, loans = (
             self.owned()
-        )  # Verificar TODA la propiedad antes de la primera escritura.
+        )  # Verify ownership of ALL resources before the first write.
         pending = [
             (loan["id"], item["id"])
             for loan in loans

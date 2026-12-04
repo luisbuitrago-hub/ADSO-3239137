@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Regresión del proxy real, sin bases de datos, builds ni secretos del proyecto.
+"""Real proxy regression, without databases, builds, or project secrets.
 
-Requiere NGINX_TEST_IMAGE y PHP_TEST_IMAGE con imágenes locales que contengan
-nginx (perfil app) y php (perfil api). Solo detiene los dos contenedores nuevos;
-conserva contenedores/red y comprueba metadatos de recursos anteriores.
+Requires NGINX_TEST_IMAGE and PHP_TEST_IMAGE pointing to local images with
+nginx (app profile) and php (api profile). Only stops the two new containers;
+keeps containers/network and checks metadata of existing resources.
 """
 
 import hashlib
@@ -68,7 +68,7 @@ class Nginx413Test(unittest.TestCase):
             raise RuntimeError("Espacio insuficiente para crear el entorno aislado.")
         nginx_image = os.environ["NGINX_TEST_IMAGE"]
         php_image = os.environ["PHP_TEST_IMAGE"]
-        # No descargar imágenes ni lanzar builds de forma implícita.
+        # Do not implicitly download images or start builds.
         for name in [nginx_image, php_image]:
             docker("image", "inspect", "--format", "{{.Id}}", name)
         cls.network = cls.prefix + "-network"
@@ -120,7 +120,7 @@ class Nginx413Test(unittest.TestCase):
             )
             cls.created.append(proxy)
             docker("cp", str(config), proxy + ":/etc/nginx/conf.d/default.conf")
-            # El archivo real se valida dentro del contenedor nuevo.
+            # Validate the actual file inside the new container.
             docker("start", proxy)
         docker("exec", proxy, "nginx", "-t")
         cls.base = "http://" + docker("port", proxy, "8080/tcp")
@@ -183,7 +183,7 @@ class Nginx413Test(unittest.TestCase):
 
     def test_three_mib_boundary_is_preserved(self):
         status, headers, body = self.request(b" " * LIMIT)
-        self.assertEqual(status, 422)  # La solicitud llegó al upstream simulado.
+        self.assertEqual(status, 422)  # The request reached the simulated upstream.
         self.assertEqual(json.loads(body), UPSTREAM)
         self.assert_uniform_413(self.request(b" " * (LIMIT + 1)))
 

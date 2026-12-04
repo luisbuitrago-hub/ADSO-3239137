@@ -17,7 +17,7 @@ class LoanEndpointsTest extends LoanTestCase
 
     public function test_insufficient_roles_are_rejected_before_loan_validation_and_lookup(): void
     {
-        // SQLite permite esta fixture de defensa; PostgreSQL restringe los roles por CHECK.
+        // SQLite permits this defensive fixture; PostgreSQL restricts roles through a CHECK constraint.
         $this->loanActor->update(['role' => 'other']);
         $id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
         $this->getJson('/api/v1/loans')->assertForbidden();

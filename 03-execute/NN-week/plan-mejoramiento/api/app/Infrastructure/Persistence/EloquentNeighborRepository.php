@@ -27,7 +27,7 @@ final class EloquentNeighborRepository implements NeighborRepository
     public function create(Neighbor $neighbor): void
     {
         try {
-            // El savepoint conserva las transacciones exteriores ante una colisión concurrente.
+            // The savepoint preserves outer transactions when a concurrent collision occurs.
             DB::transaction(function () use ($neighbor): void {
                 $model = new NeighborModel;
                 $model->id = $neighbor->id;
@@ -46,7 +46,7 @@ final class EloquentNeighborRepository implements NeighborRepository
 
     public function findWithPendingCount(string $id): ?array
     {
-        // Una sola consulta obtiene identidad y conteo, sin depender del catálogo ni de fechas.
+        // A single query retrieves identity and count, independent of the catalog or dates.
         $pending = DB::table('loan_item')->join('loan', 'loan.id', '=', 'loan_item.loan_id')
             ->whereColumn('loan.neighbor_id', 'neighbor.id')->whereNull('loan_item.returned_at')->selectRaw('COUNT(*)');
         $model = NeighborModel::select('neighbor.*')->selectSub($pending, 'active_loans')->whereKey($id)->first();

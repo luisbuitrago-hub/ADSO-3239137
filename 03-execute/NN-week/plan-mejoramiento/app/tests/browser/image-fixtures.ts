@@ -1,5 +1,5 @@
 import { deflateSync } from 'node:zlib'
-// PNG mínimo generado para pruebas, con CRC de cada fragmento válido.
+// Minimal PNG generated for tests, with a valid CRC for each chunk.
 export function pngFixture(red = 40): Buffer {
   function chunk(type: string, data: Buffer) {
     const label = Buffer.from(type)

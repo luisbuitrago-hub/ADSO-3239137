@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""React estático/Nginx + API + PostgreSQL en un proyecto exclusivo de prueba."""
+"""Static React/Nginx + API + PostgreSQL in a dedicated test project."""
 import importlib.util
 import json
 import os

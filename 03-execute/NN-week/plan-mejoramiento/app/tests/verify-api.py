@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Browser React + proxy Vite + Laravel/PostgreSQL reales, exclusivamente aislados."""
+"""Real React browser + Vite proxy + Laravel/PostgreSQL, exclusively isolated."""
 import importlib.util
 import json
 import os
@@ -28,7 +28,7 @@ def main():
         stack = module.Verification(directory)
         server = None
         try:
-            # Reutilizar el aislamiento existente; no leer credenciales de desarrollo.
+            # Reuse the existing isolation; do not read development credentials.
             stack.baseline = stack.snapshot()
             config = json.loads(stack.run(['config', '--format', 'json']).stdout)
             if not all(item['name'].startswith(stack.project + '_') for item in config['volumes'].values()):
@@ -45,7 +45,7 @@ def main():
             env = {key: value for key, value in os.environ.items() if not key.startswith(('VITE_', 'KITCHENWARE_TEST_'))}
             env.update({'API_PROXY_TARGET': stack.base, 'VITE_API_BASE_URL': '/api/v1', 'DEV_PORT': str(port)})
             with open(Path(directory) / 'vite.log', 'w+') as logs:
-                # Aislar el servidor auxiliar y sus señales de cierre del runner/npm.
+                # Isolate the auxiliary server and its shutdown signals from the runner/npm.
                 server = subprocess.Popen(['node', 'node_modules/vite/bin/vite.js'], cwd=APP, env=env, stdout=logs, stderr=logs, start_new_session=True)
                 base = f'http://127.0.0.1:{port}'
                 for _ in range(60):
@@ -61,7 +61,7 @@ def main():
                     raise RuntimeError('El proxy no pudo conectar con Laravel aislado.')
                 env.update({'KITCHENWARE_TEST_URL': base, 'KITCHENWARE_TEST_USERNAME': stack.env['ADMIN_USERNAME'], 'KITCHENWARE_TEST_PASSWORD': stack.admin_password})
                 result = subprocess.run(['node', 'node_modules/@playwright/test/cli.js', 'test', '--config', 'playwright.real.config.ts'], cwd=APP, env=env, capture_output=True, text=True, timeout=150)
-                # No emitir diagnósticos del navegador con credenciales/JWT reales de prueba.
+                # Do not emit browser diagnostics containing real test credentials/JWTs.
                 if result.returncode:
                     raise RuntimeError('Falló la prueba real de React/proxy/API; no se muestran trazas con credenciales temporales.')
                 summary = re.search(r'(\d+) passed', re.sub(r'\x1b\[[0-9;]*m', '', result.stdout))

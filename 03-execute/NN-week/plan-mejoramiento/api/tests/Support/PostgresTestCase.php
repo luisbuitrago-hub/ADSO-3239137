@@ -33,7 +33,7 @@ abstract class PostgresTestCase extends TestCase
             throw new \RuntimeException('Las pruebas requieren un contenedor nuevo sin esquema kitchenware.');
         }
 
-        // PostgreSQL revierte también CREATE SCHEMA y CREATE TABLE al finalizar.
+        // PostgreSQL also rolls back CREATE SCHEMA and CREATE TABLE at the end.
         $connection->beginTransaction();
         $this->transactionStarted = true;
 
@@ -92,7 +92,7 @@ abstract class PostgresTestCase extends TestCase
     protected function assertRejected(callable $operation, string $sqlState, string|array $constraint): void
     {
         try {
-            // El savepoint permite continuar comprobando datos tras un rechazo SQL.
+            // The savepoint allows further data checks after a rejected SQL operation.
             DB::transaction($operation);
         } catch (QueryException $exception) {
             $this->assertSame($sqlState, $exception->errorInfo[0]);

@@ -95,13 +95,13 @@ return [
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
-            // El esquema es fijo según data-model.md y ADR-001.
+            // The schema is fixed according to data-model.md and ADR-001.
             'search_path' => 'kitchenware',
             'timezone' => 'UTC',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
-        // Nunca hereda DB_URL, DB_DATABASE ni las credenciales de desarrollo.
+        // Never inherit DB_URL, DB_DATABASE, or development credentials.
         'pgsql_testing' => [
             'driver' => 'pgsql',
             'host' => '127.0.0.1',

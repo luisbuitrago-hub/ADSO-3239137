@@ -65,7 +65,7 @@ class NeighborPersistenceTest extends PostgresTestCase
         $repository = app(NeighborRepository::class);
         $repository->create($neighbor);
         try {
-            // Reproduce la colisión que el motor detecta después de una consulta previa.
+            // Reproduce the collision detected by the database after a preliminary query.
             $repository->create(new Neighbor((string) Str::uuid(), 'Otro nombre', new DocumentNumber(' 001-A ')));
             $this->fail('El documento único debe estar protegido por PostgreSQL.');
         } catch (NeighborFailure $exception) {

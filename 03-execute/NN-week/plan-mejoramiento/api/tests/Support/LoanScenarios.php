@@ -182,7 +182,7 @@ trait LoanScenarios
     {
         $article = $this->makeArticle();
         $loan = $this->lend([$article]);
-        // Fixture aislada de un dato histórico: la API de catálogo impide esta baja con pendientes.
+        // Isolated historical fixture: the catalog API prevents deactivation while items remain outstanding.
         DB::table('article')->where('id', $article['id'])->update(['deleted_at' => '2026-11-15 12:00:00']);
         $this->postJson($this->returnPath($loan))->assertOk();
         $this->assertSame(2, DB::table('article')->where('id', $article['id'])->value('available_units'));

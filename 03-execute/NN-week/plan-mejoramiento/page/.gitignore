@@ -2,5 +2,5 @@ node_modules/
 dist/
 test-results/
 playwright-report/
-# El repositorio ignora globalmente este nombre; conservar el lock de pruebas.
+# The repository ignores this name globally; keep the test lockfile.
 !package-lock.json

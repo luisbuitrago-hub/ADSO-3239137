@@ -4,7 +4,7 @@ use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-// Servidor HTTP exclusivo de las pruebas: únicamente bases y archivos temporales.
+// HTTP server exclusive to tests: temporary databases and files only.
 foreach (['APP_ENV' => 'testing', 'DB_CONNECTION' => 'pgsql_testing', 'DB_URL' => '', 'CACHE_STORE' => 'array',
     'SESSION_DRIVER' => 'array', 'QUEUE_CONNECTION' => 'sync', 'LOG_CHANNEL' => 'stderr'] as $key => $value) {
     putenv($key.'='.$value);

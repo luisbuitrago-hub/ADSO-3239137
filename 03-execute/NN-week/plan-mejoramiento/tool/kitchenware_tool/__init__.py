@@ -1,1 +1,1 @@
-"""Herramientas HTTP de Kitchenware, sin dependencias externas."""
+"""Kitchenware HTTP tools, without external dependencies."""

@@ -17,7 +17,7 @@ def identifier(value):
 
 
 def project(kind, body):
-    """Lista blanca: ningún cuerpo bruto, contraseña o token llega al recibo."""
+    """Allowlist: no raw response body, password, or token reaches the receipt."""
     if kind == "article":
         return {"id": identifier(body["id"])}
     if kind == "neighbor":

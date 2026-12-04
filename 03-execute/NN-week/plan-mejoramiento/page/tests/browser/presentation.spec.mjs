@@ -36,7 +36,7 @@ test("presentación independiente, navegación, recursos y accesibilidad", async
     expect(
       await image.evaluate((img) => img.complete && img.naturalWidth > 0),
     ).toBe(true);
-  // Evaluación de QA por DevTools; sin insertar scripts remotos ni alterar la CSP.
+  // QA inspection through DevTools; do not inject remote scripts or alter the CSP.
   await page.evaluate(axe.source);
   const violations = await page.evaluate(
     async () =>

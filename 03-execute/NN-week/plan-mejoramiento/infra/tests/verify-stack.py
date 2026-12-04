@@ -39,7 +39,7 @@ class Verification:
         env_file = Path(directory) / "stack.env"
         env_file.write_text("".join(f"{key}={value}\n" for key, value in self.env.items()))
         env_file.chmod(0o600)
-        # El entorno del equipo no puede sustituir las variables de prueba.
+        # The host environment must not override the test variables.
         self.process_env = {key: value for key, value in os.environ.items()
                             if key not in self.env and not key.startswith("COMPOSE_")}
         self.compose = ["docker", "compose", "--env-file", str(env_file),
@@ -67,7 +67,7 @@ class Verification:
         print("PASS: " + label, flush=True)
 
     def snapshot(self):
-        # Pedir solo metadatos: docker inspect completo incluiría secretos del entorno.
+        # Request metadata only: a full docker inspect would include environment secrets.
         ids = self.run(["docker", "ps", "--all", "--quiet", "--no-trunc"], compose=False).stdout.split()
         containers = {}
         if ids:
@@ -84,7 +84,7 @@ class Verification:
                         '"driver":{{json .Driver}},"mountpoint":{{json .Mountpoint}}}')
             output = self.run(["docker", "volume", "inspect", "--format", template, *names], compose=False).stdout
             volumes = {row["name"]: row for row in map(json.loads, output.splitlines())}
-        # La huella se compara en memoria y nunca se imprime ni guarda.
+        # Compare the fingerprint in memory; never print or save it.
         files = {}
         for path in [ROOT / "api" / ".env", INFRA / ".env"]:
             files[str(path)] = hashlib.sha256(path.read_bytes()).digest() if path.exists() else None
@@ -105,7 +105,7 @@ class Verification:
         deadline = time.monotonic() + 120
         while time.monotonic() < deadline:
             result = self.run(["ps", "--format", "json"], timeout=15)
-            # Compose permite salida JSON por línea o arreglo, según versión.
+            # Compose supports JSON lines or an array, depending on the version.
             raw = result.stdout.strip()
             rows = json.loads(raw) if raw.startswith("[") else [json.loads(line) for line in raw.splitlines()]
             if len(rows) == 2 and all(row.get("Health") == "healthy" for row in rows):
@@ -189,7 +189,7 @@ class Verification:
         self.login()
         status, body, _ = self.request("GET", "/api/v1/categories", token=self.token)
         categories = json.loads(body)
-        # El endpoint devuelve una lista de categorías sin paginación.
+        # The endpoint returns an unpaginated list of categories.
         self.ok("Catálogo PostgreSQL accesible por HTTP", status == 200 and len(categories) == 5)
         status, body, _ = self.request("POST", "/api/v1/articles", {
             "name": "Infra verification", "description": "Isolated persistence check",
@@ -209,7 +209,7 @@ class Verification:
         self.ok("Imagen privada con permisos 0600", permissions == "600")
         status, body, _ = self.request("GET", cover, token=self.token)
         self.ok("Descarga autenticada conserva los bytes", status == 200 and body == self.image)
-        # El límite debe conservarse detrás de Apache y del parser multipart nativo.
+        # Preserve the limit behind Apache and the native multipart parser.
         data = b"padding\x00" + b"x" * (2097152 - len(self.image) - 20)
         chunk = struct.pack("!I", len(data)) + b"tEXt" + data + struct.pack("!I", zlib.crc32(b"tEXt" + data))
         exact_image = self.image[:-12] + chunk + self.image[-12:]
@@ -220,7 +220,7 @@ class Verification:
                                        self.token, "multipart/form-data; boundary=" + boundary)
         self.ok("Archivo de 2 MiB + 1 rechazado con JSON uniforme", status == 422 and
                 set(json.loads(body)) == {"code", "message", "details"})
-        # Restaurar el fixture pequeño mediante el endpoint público.
+        # Restore the small fixture through the public endpoint.
         status, body, _ = self.request("PUT", cover, multipart, self.token, "multipart/form-data; boundary=" + boundary)
         self.ok("Reemplazo de imagen conserva el endpoint y sus permisos", status == 200)
         self.cover_key = json.loads(body)["cover_key"]
@@ -233,19 +233,19 @@ class Verification:
         self.ok("CORS usa el origen configurado", status == 204 and headers.get("Access-Control-Allow-Origin") == "http://localhost:5173")
         status, _, headers = self.request("OPTIONS", "/api/v1/articles", extra_headers={
             "Origin": "http://untrusted.invalid", "Access-Control-Request-Method": "GET"})
-        # Con un solo origen, el middleware puede devolver siempre ese origen fijo;
-        # el navegador rechaza la respuesta porque no coincide con el solicitante.
+        # With a single origin, the middleware may always return that fixed origin;
+        # the browser rejects the response because it does not match the requesting origin.
         self.ok("CORS no autoriza otro origen", headers.get("Access-Control-Allow-Origin") not in ["*", "http://untrusted.invalid"])
         self.ok("Proceso web sin privilegios root y sin .env en la imagen",
                 self.php('echo json_encode([file_exists(".env"), preg_match("/Uid:\\s+33\\s+33/", file_get_contents("/proc/1/status"))]);') == "[false,1]")
-        # Provocar un login inválido y añadir un secreto a la query para auditar logs.
+        # Trigger an invalid login and add a secret to the query to audit the logs.
         self.request("POST", "/api/v1/auth/login?password=" + self.password, {
             "username": self.env["ADMIN_USERNAME"], "password": self.password})
         self.run(["restart"])
         self.wait()
         status, body, _ = self.request("GET", cover, token=self.token)
         self.ok("PostgreSQL, JWT e imagen persisten después de reiniciar", status == 200 and body == self.image)
-        # Recrear los contenedores verifica volúmenes, no solo sus capas escribibles.
+        # Recreating the containers verifies volumes, not just their writable layers.
         self.run(["up", "-d", "--force-recreate"])
         self.wait()
         self.ok("Inicialización idempotente después de recrear contenedores",
@@ -267,7 +267,7 @@ class Verification:
 
     def cleanup(self):
         if self.started:
-            # No --volumes: conservar incluso los volúmenes exclusivos de esta prueba.
+            # Do not use --volumes: preserve even the volumes exclusive to this test.
             self.run(["down"], timeout=60)
             print("Volúmenes de prueba conservados; proyecto: " + self.project, flush=True)
 

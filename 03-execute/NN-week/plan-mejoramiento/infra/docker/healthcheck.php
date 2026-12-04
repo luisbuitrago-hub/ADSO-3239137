@@ -9,6 +9,6 @@ try {
     $db->query('SELECT 1 FROM kitchenware.category LIMIT 1');
     exit(0);
 } catch (Throwable) {
-    // Docker conserva la salida del healthcheck: nunca incluir excepciones.
+    // Docker retains healthcheck output: never include exceptions.
     exit(1);
 }

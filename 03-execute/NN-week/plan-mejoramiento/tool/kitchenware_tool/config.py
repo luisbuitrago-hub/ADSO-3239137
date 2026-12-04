@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 
 class ToolError(Exception):
-    """Error público: nunca adjuntar respuestas o credenciales."""
+    """Public error: never attach responses or credentials."""
 
 
 def base_url(value):

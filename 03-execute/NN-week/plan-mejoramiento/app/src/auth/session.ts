@@ -31,7 +31,7 @@ export function sessionFromResponse(value: unknown, username: string, now = Date
       throw new Error()
     const expiresAt = Math.min(payload.exp * 1000, now + data.expires_in * 1000)
     if (expiresAt <= now) throw new Error()
-    // Leer exp sirve para la UX; la firma y el rol vigente solo los autoriza Laravel.
+    // Reading exp supports the UX; only Laravel validates the signature and current role.
     return {
       accessToken: data.access_token,
       role: data.role,

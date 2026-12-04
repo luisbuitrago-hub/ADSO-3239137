@@ -71,7 +71,7 @@ class SecurityPersistenceTest extends PostgresTestCase
         $existing = User::where('username', 'initialadmin')->firstOrFail();
         $candidate = new DomainUser((string) Str::uuid(), new Username('INITIALADMIN'), 'operator', $existing->password_hash);
         try {
-            // Simula una colisión ocurrida después de la consulta previa del caso de uso.
+            // Simulate a collision occurring after the preliminary query in the use case.
             app(UserRepository::class)->create($candidate);
             $this->fail('Se esperaba un conflicto de usuario.');
         } catch (SecurityFailure $exception) {

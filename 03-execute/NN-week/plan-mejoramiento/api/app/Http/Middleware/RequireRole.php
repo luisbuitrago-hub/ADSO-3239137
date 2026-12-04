@@ -11,7 +11,7 @@ class RequireRole
 {
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        // Autorizar con el rol vigente en persistencia, nunca con datos enviados por el cliente.
+        // Authorize using the current persisted role, never data supplied by the client.
         if (! in_array($request->user('api')?->role, $roles, true)) {
             throw new SecurityFailure('FORBIDDEN_ROLE', 403, 'No tienes permisos para realizar esta operación.');
         }

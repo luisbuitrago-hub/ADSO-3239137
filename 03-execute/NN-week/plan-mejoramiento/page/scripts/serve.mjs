@@ -14,7 +14,7 @@ export async function startServer({
 } = {}) {
   const html = directory
     ? await readFile(path.join(directory, "index.html"), "utf8")
-    : await render(env); // Validar configuración antes de abrir el puerto.
+    : await render(env); // Validate configuration before opening the port.
   const server = http.createServer(async (request, response) => {
     const pathname = (request.url || "/").split("?")[0];
     const headers = {

@@ -1,4 +1,4 @@
-# Opcional para herramientas locales; PostgreSQL no publica puertos por defecto.
+# Optional for local tools; PostgreSQL does not publish ports by default.
 services:
   postgres:
     ports:

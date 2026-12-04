@@ -4,7 +4,7 @@ namespace Tests\Support;
 
 final class ApiContract
 {
-    /** null = público, admin = administrador, ambos = admin y operator. */
+    /** null = public, admin = administrator, both = admin and operator. */
     public const ENDPOINTS = [
         'POST api/v1/auth/login' => null, 'GET api/v1/health' => null,
         'POST api/v1/users' => 'admin', 'GET api/v1/categories' => 'both',

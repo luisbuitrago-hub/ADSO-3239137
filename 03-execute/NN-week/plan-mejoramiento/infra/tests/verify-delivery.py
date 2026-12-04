@@ -102,8 +102,8 @@ class Delivery(module.Verification):
                 "La revisión existente requiere los tres contenedores del proyecto aislado."
             )
         if existing and restart_owned:
-            # Solo el proyecto aislado explícitamente autorizado puede reiniciarse.
-            # Todos los otros contenedores siguen en la comparación final.
+            # Only the explicitly authorized isolated project may be restarted.
+            # All other containers remain included in the final comparison.
             own_ids = {row["id"] for row in found}
             self.baseline = (
                 {key: row for key, row in self.baseline[0].items() if key not in own_ids},
@@ -254,7 +254,7 @@ class Delivery(module.Verification):
             "React/Nginx sin root",
             int(self.run(["exec", "-T", "app", "id", "-u"]).stdout.strip()) > 0,
         )
-        # Solo estos servicios se crearon en esta ejecución. No se recrean ni eliminan.
+        # Only these services were created in this run. Do not recreate or remove them.
         if not existing or restart_owned:
             self.run(["stop", "app", "api", "postgres"])
             self.run(["start", "postgres", "api", "app"])

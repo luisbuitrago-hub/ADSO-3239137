@@ -56,7 +56,7 @@ class WorkflowTests(unittest.TestCase):
         first = self.flow.overdue(prove=True)
         self.assertFalse(first["minimum_met"])
         self.assertFalse(first["proof_executed"])
-        # Solo el doble cambia su fecha. No se altera reloj ni datos de PostgreSQL.
+        # Only the test double changes its date. Do not alter the system clock or PostgreSQL data.
         self.api.now += timedelta(days=3, seconds=1)
         result = self.flow.overdue(prove=True)
         self.assertEqual(result["own_overdue_lines"], 3)

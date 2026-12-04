@@ -34,7 +34,7 @@ test('React y proxy Vite consumen Laravel real en un stack aislado', async ({ pa
   expect(login.status()).toBe(200)
   await expect(page.getByRole('heading', { name: 'Tu comunidad, en buenas manos.' })).toBeVisible()
   const payload = (await login.json()) as { access_token: string }
-  // Usar el cliente real del frontend y el Bearer real, sin imprimirlos ni persistirlos.
+  // Use the real frontend client and Bearer token without printing or persisting them.
   const count = await page.evaluate(async (token) => {
     const modulePath = '/src/services/http.ts'
     const { createHttpClient } = await import(/* @vite-ignore */ modulePath)
