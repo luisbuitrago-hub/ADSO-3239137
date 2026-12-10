@@ -78,7 +78,7 @@ invocación autentica de nuevo y exige admin/Bearer/28800 segundos del contrato.
 Ejemplo local, después de identificar un **puerto propio de una API aislada**:
 
 ```sh
-cd 03-execute/NN-week/plan-mejoramiento/tool
+cd 03-execute/23-week/plan-mejoramiento/tool
 export KITCHENWARE_API_URL="http://127.0.0.1:${DEMO_API_PORT:?Define el puerto de tu API aislada}/api/v1"
 export KITCHENWARE_STATE="$PWD/.runs/mi-demostracion.jsonl"
 # Ingresar las credenciales sin incluir sus valores en el historial:

@@ -22,7 +22,7 @@ El diseño utiliza los verdes, crema y naranja de app/, con una ilustración SVG
 
 ## Ejecución local sin instalar dependencias
 
-Desde `03-execute/NN-week/plan-mejoramiento/page/`, con Node.js 24:
+Desde `03-execute/23-week/plan-mejoramiento/page/`, con Node.js 24:
 
 ```sh
 node scripts/serve.mjs
@@ -107,7 +107,7 @@ Características:
 - Node.js 24, sin instalar dependencias ni crear cachés de paquetes.
 - Comprobaciones y build con working-directory de page/; la acción de subida usa
   la ruta completa desde la raíz del repositorio.
-- Solo se sube `03-execute/NN-week/plan-mejoramiento/page/dist` como artefacto.
+- Solo se sube `03-execute/23-week/plan-mejoramiento/page/dist` como artefacto.
 - Build con contents: read; despliegue con pages: write e id-token: write mediante
   las acciones oficiales. No necesita un PAT ni secretos de la aplicación.
 - Entorno github-pages y concurrencia para evitar despliegues simultáneos.

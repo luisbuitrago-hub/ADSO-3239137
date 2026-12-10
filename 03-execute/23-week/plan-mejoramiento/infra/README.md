@@ -14,7 +14,7 @@ para levantar los servicios. El verificador de API requiere Python 3 estándar;
 las pruebas de navegador añaden Node y dependencias de app/, incluido Chromium
 (ver app/README.md).
 
-Desde `03-execute/NN-week/plan-mejoramiento/infra/`:
+Desde `03-execute/23-week/plan-mejoramiento/infra/`:
 
 ```bash
 cp --no-clobber .env.example .env

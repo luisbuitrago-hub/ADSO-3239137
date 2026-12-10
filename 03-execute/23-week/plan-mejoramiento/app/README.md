@@ -42,7 +42,7 @@ el ignore del repositorio, que excluye ese nombre globalmente.
 Node 22.22.2+, 24.15+ o 26+ (versiones compatibles con todas las herramientas); recomendado Node 24 LTS
 (verificado con 24.22.2 y npm 11.19.1). Navegador moderno con fetch y AbortController.
 
-Desde `03-execute/NN-week/plan-mejoramiento/app/`:
+Desde `03-execute/23-week/plan-mejoramiento/app/`:
 
 ```bash
 npm ci
